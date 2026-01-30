@@ -1,0 +1,677 @@
+/* ===================================
+   Bahia em Mudança - CSS
+   Cores do Governo da Bahia
+   =================================== */
+
+:root {
+    /* Cores oficiais do Governo da Bahia */
+    --azul-principal: #0066B3;
+    --azul-escuro: #003D82;
+    --azul-claro: #4FA3D1;
+    --verde-bahia: #00A859;
+    --amarelo-bahia: #FFB81C;
+    --branco: #FFFFFF;
+    --cinza-claro: #F5F5F5;
+    --cinza-medio: #E0E0E0;
+    --cinza-texto: #333333;
+    --sombra: rgba(0, 0, 0, 0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--cinza-texto);
+    background-color: var(--cinza-claro);
+    overflow-x: hidden;
+}
+
+/* ===================================
+   Header
+   =================================== */
+header {
+    background: linear-gradient(135deg, var(--azul-principal) 0%, var(--azul-escuro) 100%);
+    color: var(--branco);
+    padding: 2rem 0;
+    box-shadow: 0 4px 6px var(--sombra);
+}
+
+.container-header {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-source {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    text-align: right;
+    max-width: 300px;
+    line-height: 1.4;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    opacity: 0.95;
+}
+
+/* ===================================
+   Layout Principal
+   =================================== */
+.container {
+    display: grid;
+    grid-template-columns: 300px 1fr 350px;
+    gap: 1.5rem;
+    max-width: 1600px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+    height: calc(100vh - 180px);
+}
+
+/* ===================================
+   Sidebar de Municípios (Esquerda)
+   =================================== */
+.municipios-sidebar {
+    background: var(--branco);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px var(--sombra);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.search-box {
+    padding: 1.5rem;
+    background: var(--azul-principal);
+    border-bottom: 3px solid var(--amarelo-bahia);
+}
+
+.search-box input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+    transition: box-shadow 0.3s;
+}
+
+.search-box input:focus {
+    box-shadow: 0 0 0 3px rgba(255, 184, 28, 0.3);
+}
+
+.municipios-list {
+    overflow-y: auto;
+    flex: 1;
+    padding: 1rem;
+}
+
+.municipio-item {
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    background: var(--cinza-claro);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+.municipio-item:hover {
+    background: var(--azul-claro);
+    color: var(--branco);
+    border-left-color: var(--amarelo-bahia);
+    transform: translateX(5px);
+}
+
+.municipio-item.active {
+    background: var(--azul-principal);
+    color: var(--branco);
+    border-left-color: var(--verde-bahia);
+    font-weight: 600;
+}
+
+.municipio-item .count {
+    float: right;
+    background: var(--amarelo-bahia);
+    color: var(--azul-escuro);
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+/* ===================================
+   Mapa (Centro)
+   =================================== */
+.mapa-container {
+    background: var(--branco);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px var(--sombra);
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.mapa {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mapa svg {
+    max-width: 100%;
+    max-height: 100%;
+    filter: drop-shadow(0 2px 4px var(--sombra));
+}
+
+.municipio-pin {
+    fill: var(--azul-principal);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.municipio-pin:hover {
+    fill: var(--amarelo-bahia);
+    r: 18;
+    filter: drop-shadow(0 0 8px var(--amarelo-bahia));
+}
+
+.municipio-pin.active {
+    fill: var(--verde-bahia);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.7;
+        transform: scale(1.2);
+    }
+}
+
+.municipio-label {
+    fill: var(--cinza-texto);
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+/* ===================================
+   Sidebar de Entregas (Direita)
+   =================================== */
+.entregas-sidebar {
+    background: var(--branco);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px var(--sombra);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.entregas-header {
+    padding: 1.5rem;
+    background: linear-gradient(135deg, var(--verde-bahia) 0%, #008F4A 100%);
+    color: var(--branco);
+    border-bottom: 3px solid var(--amarelo-bahia);
+}
+
+.entregas-header h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.total-entregas {
+    font-size: 0.9rem;
+    opacity: 0.95;
+}
+
+.entregas-list {
+    overflow-y: auto;
+    flex: 1;
+    padding: 1rem;
+}
+
+.empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    color: var(--cinza-medio);
+    padding: 2rem;
+}
+
+.entrega-card {
+    background: var(--cinza-claro);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-left: 4px solid var(--azul-principal);
+}
+
+.entrega-card:hover {
+    background: var(--azul-claro);
+    color: var(--branco);
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px var(--sombra);
+}
+
+.entrega-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    color: var(--azul-escuro);
+}
+
+.entrega-card:hover h3 {
+    color: var(--branco);
+}
+
+.entrega-card .tipo {
+    display: inline-block;
+    background: var(--amarelo-bahia);
+    color: var(--azul-escuro);
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+}
+
+.entrega-card .resumo {
+    font-size: 0.9rem;
+    color: var(--cinza-texto);
+    margin-bottom: 0.75rem;
+}
+
+.entrega-card:hover .resumo {
+    color: var(--branco);
+}
+
+.entrega-card .progress-mini {
+    background: var(--cinza-medio);
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.entrega-card .progress-mini-fill {
+    height: 100%;
+    background: var(--verde-bahia);
+    transition: width 0.5s ease;
+}
+
+/* ===================================
+   Modal
+   =================================== */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    animation: fadeIn 0.3s ease;
+}
+
+.modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    background: var(--branco);
+    border-radius: 16px;
+    max-width: 900px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    animation: slideUp 0.4s ease;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: var(--branco);
+    border: none;
+    font-size: 2rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px var(--sombra);
+    color: var(--azul-escuro);
+}
+
+.modal-close:hover {
+    background: var(--azul-principal);
+    color: var(--branco);
+    transform: rotate(90deg);
+}
+
+/* ===================================
+   Galeria de Imagens
+   =================================== */
+.galeria-container {
+    position: relative;
+    background: var(--cinza-claro);
+}
+
+.galeria-principal {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    overflow: hidden;
+}
+
+.galeria-principal img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.galeria-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.5);
+    color: var(--branco);
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.galeria-nav:hover {
+    background: var(--azul-principal);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.galeria-nav.prev {
+    left: 1rem;
+}
+
+.galeria-nav.next {
+    right: 1rem;
+}
+
+.galeria-thumbnails {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem;
+    overflow-x: auto;
+    background: var(--branco);
+}
+
+.thumbnail {
+    width: 100px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: all 0.3s ease;
+    border: 3px solid transparent;
+}
+
+.thumbnail:hover {
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+.thumbnail.active {
+    opacity: 1;
+    border-color: var(--azul-principal);
+}
+
+/* ===================================
+   Informações da Entrega
+   =================================== */
+.entrega-info {
+    padding: 2rem;
+}
+
+.entrega-info h2 {
+    color: var(--azul-escuro);
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.info-card {
+    background: var(--cinza-claro);
+    padding: 1.25rem;
+    border-radius: 8px;
+    text-align: center;
+    border-top: 4px solid var(--azul-principal);
+}
+
+.info-label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--cinza-texto);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.info-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--azul-principal);
+}
+
+.info-value.status {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 1rem;
+}
+
+.status.concluido {
+    background: var(--verde-bahia);
+    color: var(--branco);
+}
+
+.status.em-andamento {
+    background: var(--amarelo-bahia);
+    color: var(--azul-escuro);
+}
+
+.status.planejado {
+    background: var(--azul-claro);
+    color: var(--branco);
+}
+
+.descricao-section {
+    margin-bottom: 2rem;
+}
+
+.descricao-section h3 {
+    color: var(--azul-escuro);
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+}
+
+.descricao-section p {
+    line-height: 1.8;
+    color: var(--cinza-texto);
+}
+
+.progresso-section {
+    background: var(--cinza-claro);
+    padding: 1.5rem;
+    border-radius: 8px;
+}
+
+.progresso-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.progresso-header h3 {
+    color: var(--azul-escuro);
+    font-size: 1.2rem;
+}
+
+.progresso-percentual {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--verde-bahia);
+}
+
+.progresso-bar {
+    background: var(--cinza-medio);
+    height: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progresso-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--verde-bahia) 0%, #00D66A 100%);
+    transition: width 0.8s ease;
+    border-radius: 10px;
+}
+
+/* ===================================
+   Scrollbar Customizada
+   =================================== */
+.municipios-list::-webkit-scrollbar,
+.entregas-list::-webkit-scrollbar,
+.modal-content::-webkit-scrollbar,
+.galeria-thumbnails::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.municipios-list::-webkit-scrollbar-track,
+.entregas-list::-webkit-scrollbar-track,
+.modal-content::-webkit-scrollbar-track,
+.galeria-thumbnails::-webkit-scrollbar-track {
+    background: var(--cinza-claro);
+}
+
+.municipios-list::-webkit-scrollbar-thumb,
+.entregas-list::-webkit-scrollbar-thumb,
+.modal-content::-webkit-scrollbar-thumb,
+.galeria-thumbnails::-webkit-scrollbar-thumb {
+    background: var(--azul-principal);
+    border-radius: 4px;
+}
+
+.municipios-list::-webkit-scrollbar-thumb:hover,
+.entregas-list::-webkit-scrollbar-thumb:hover,
+.modal-content::-webkit-scrollbar-thumb:hover,
+.galeria-thumbnails::-webkit-scrollbar-thumb:hover {
+    background: var(--azul-escuro);
+}
+
+/* ===================================
+   Responsividade
+   =================================== */
+@media (max-width: 1200px) {
+    .container {
+        grid-template-columns: 250px 1fr 300px;
+    }
+}
+
+@media (max-width: 992px) {
+    .container {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 500px auto;
+        height: auto;
+    }
+    
+    .municipios-sidebar,
+    .entregas-sidebar {
+        height: 300px;
+    }
+}
+
+@media (max-width: 768px) {
+    header h1 {
+        font-size: 1.8rem;
+    }
+    
+    .subtitle {
+        font-size: 1rem;
+    }
+
+    .container-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+
+    .header-source {
+        text-align: center;
+        max-width: 100%;
+        font-size: 0.8rem;
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .galeria-principal {
+        height: 250px;
+    }
+}

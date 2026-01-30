@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitora Bahia - Governo da Bahia</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- MyIcons (Remix Icon) -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <style>
+        /* ===================================
+           Variáveis de Cores - Governo da Bahia
+           =================================== */
+        :root {
+            --verde-bahia: #25B7BC;
+            --verde-escuro: #1A9499;
+            --vermelho-bahia: #E31C23;
+            --rosa-bahia: #E6007E;
+            --laranja-bahia: #FF6600;
+            --azul-bahia: #0066B3;
+            --cinza-bahia: #58595B;
+            --cinza-claro: #F5F5F5;
+            --cinza-medio: #E0E0E0;
+            --branco: #FFFFFF;
+            --verde-sucesso: #00A859;
+            --amarelo-alerta: #FFB81C;
+            --sombra: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Open Sans', Arial, sans-serif;
+            color: var(--cinza-bahia);
+            background-color: var(--cinza-claro);
+            overflow-x: hidden;
+        }
+
+        /* ===================================
+           Header - Governo da Bahia
+           =================================== */
+        header {
+            background: var(--branco);
+            box-shadow: 0 2px 8px var(--sombra);
+            position: sticky;
+            top: 0;
+            z-index: 900;
+        }
+
+        .header-top {
+            background: linear-gradient(90deg, var(--verde-bahia) 0%, var(--verde-escuro) 100%);
+            padding: 0.5rem 0;
+        }
+
+        .header-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-bahia img {
+            height: 90px;
+        }
+
+        .header-main {
+            padding: 1.25rem 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .header-source {
+            font-size: 0.85rem;
+            color: var(--branco);
+            opacity: 0.9;
+            text-align: right;
+            max-width: 400px;
+            line-height: 1.3;
+        }
+
+        .header-left {
+            flex: 1;
+        }
+
+        .header-title h1 {
+            color: var(--verde-bahia);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            color: var(--cinza-bahia);
+            font-size: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--cinza-claro) 0%, var(--branco) 100%);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid var(--rosa-bahia);
+            box-shadow: 0 2px 8px var(--sombra);
+            min-width: 140px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--rosa-bahia);
+            display: block;
+            line-height: 1;
+            margin-bottom: 0.35rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--cinza-bahia);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* ===================================
+           Layout Principal
+           =================================== */
+        .container {
+            position: relative;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            height: calc(100vh - 220px);
+            overflow: hidden;
+        }
+
+        .toggle-btn {
+            position: absolute;
+            top: 80px;
+            z-index: 800;
+            background: var(--branco);
+            border: 2px solid var(--verde-bahia);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 12px var(--sombra);
+            transition: all 0.4s ease;
+            color: var(--verde-bahia);
+            font-size: 1.5rem;
+        }
+
+        .toggle-btn:hover {
+            background: var(--verde-bahia);
+            color: var(--branco);
+        }
+
+        .toggle-municipios {
+            left: 305px;
+        }
+
+        .toggle-entregas {
+            right: 365px;
+        }
+
+        /* ===================================
+           Sidebar de Municípios (Esquerda)
+           =================================== */
+        .municipios-sidebar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 320px;
+            height: 100%;
+            background: var(--branco);
+            box-shadow: 2px 0 12px var(--sombra);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.4s ease;
+            z-index: 700;
+        }
+
+        .municipios-sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-header {
+            background: var(--verde-bahia);
+            color: var(--branco);
+            padding: 1.25rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-bottom: 3px solid var(--laranja-bahia);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-box {
+            padding: 1rem;
+            background: var(--cinza-claro);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--cinza-medio);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--verde-bahia);
+            box-shadow: 0 0 0 3px rgba(37, 183, 188, 0.2);
+        }
+
+        .municipios-list {
+            overflow-y: auto;
+            flex: 1;
+            padding: 0.5rem;
+        }
+
+        .municipio-item {
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.35rem;
+            background: var(--branco);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .municipio-item .municipio-name {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-right: 1rem;
+        }
+
+        .municipio-item:hover {
+            background: var(--verde-bahia);
+            color: var(--branco);
+            border-left-color: var(--laranja-bahia);
+            transform: translateX(5px);
+        }
+
+        .municipio-item.active {
+            background: var(--verde-bahia);
+            color: var(--branco);
+            border-left-color: var(--rosa-bahia);
+            font-weight: 600;
+        }
+
+        .municipio-count {
+            background: var(--rosa-bahia);
+            color: var(--branco);
+            padding: 0.25rem 0.65rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* ===================================
+           Mapa (Centro) - Google Maps
+           =================================== */
+        .mapa-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--branco);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
+        }
+
+        .mapa-header {
+            background: var(--cinza-claro);
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 2px solid var(--cinza-medio);
+            position: relative;
+            z-index: 10;
+        }
+
+        .mapa-title {
+            font-weight: 600;
+            color: var(--cinza-bahia);
+            font-size: 1rem;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .mapa-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .mapa-btn {
+            background: var(--branco);
+            border: 1px solid var(--cinza-medio);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .mapa-btn:hover {
+            background: var(--verde-bahia);
+            color: var(--branco);
+            border-color: var(--verde-bahia);
+        }
+
+        #map {
+            flex: 1;
+            min-height: 500px;
+            z-index: 1;
+        }
+
+        /* Leaflet Popup Customization */
+        .leaflet-popup-content-wrapper {
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .leaflet-popup-content {
+            margin: 1rem;
+            font-family: 'Segoe UI', 'Open Sans', Arial, sans-serif;
+        }
+
+        .popup-title {
+            font-weight: 700;
+            color: var(--verde-bahia);
+            margin-bottom: 0.25rem;
+            font-size: 1rem;
+        }
+
+        .popup-info {
+            color: var(--cinza-bahia);
+            font-size: 0.85rem;
+        }
+
+        /* Donut Chart no Popup */
+        .popup-donut {
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .donut-chart {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .donut-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            font-size: 0.75rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .legend-color.concluido {
+            background: var(--verde-sucesso);
+        }
+
+        .legend-color.em-andamento {
+            background: var(--amarelo-alerta);
+        }
+
+        .legend-color.planejado {
+            background: var(--verde-bahia);
+        }
+
+        /* Custom Marker */
+        .custom-map-marker {
+            background: var(--rosa-bahia);
+            border: 3px solid white;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .custom-map-marker:hover {
+            transform: scale(1.2);
+            background: var(--verde-bahia);
+        }
+
+        .custom-map-marker.active {
+            background: var(--verde-bahia);
+            width: 40px;
+            height: 40px;
+            animation: pulse-marker 1.5s infinite;
+        }
+
+        @keyframes pulse-marker {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+        }
+
+        /* ===================================
+           Sidebar de Entregas (Direita)
+           =================================== */
+        .entregas-sidebar {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 380px;
+            height: 100%;
+            background: var(--branco);
+            box-shadow: -2px 0 12px var(--sombra);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.4s ease;
+            z-index: 700;
+        }
+
+        .entregas-sidebar.collapsed {
+            transform: translateX(100%);
+        }
+
+        .entregas-header {
+            padding: 1.25rem;
+            background: linear-gradient(135deg, var(--rosa-bahia) 0%, #C00066 100%);
+            color: var(--branco);
+            border-bottom: 3px solid var(--verde-bahia);
+        }
+
+        .entregas-header h2 {
+            font-size: 1.4rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .total-entregas {
+            font-size: 0.9rem;
+            opacity: 0.95;
+        }
+
+        .entregas-filters {
+            padding: 1rem;
+            background: var(--cinza-claro);
+            border-bottom: 1px solid var(--cinza-medio);
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            background: var(--branco);
+            border: 1px solid var(--cinza-medio);
+            padding: 0.4rem 0.75rem;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-chip:hover {
+            border-color: var(--verde-bahia);
+            color: var(--verde-bahia);
+        }
+
+        .filter-chip.active {
+            background: var(--verde-bahia);
+            color: var(--branco);
+            border-color: var(--verde-bahia);
+        }
+
+        .entregas-list {
+            overflow-y: auto;
+            flex: 1;
+            padding: 1rem;
+        }
+
+        .empty-state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            color: var(--cinza-medio);
+            padding: 2rem;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        .empty-icon i {
+            font-size: 3rem;
+        }
+
+        .entrega-card {
+            background: var(--cinza-claro);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--verde-bahia);
+        }
+
+        .entrega-card:hover {
+            background: var(--verde-bahia);
+            color: var(--branco);
+            transform: translateX(5px);
+            box-shadow: 0 4px 16px var(--sombra);
+        }
+
+        .entrega-card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 0.5rem;
+            color: var(--verde-bahia);
+        }
+
+        .entrega-card:hover h3 {
+            color: var(--branco);
+        }
+
+        .entrega-tipo {
+            display: inline-block;
+            background: var(--rosa-bahia);
+            color: var(--branco);
+            padding: 0.3rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .entrega-resumo {
+            font-size: 0.9rem;
+            color: var(--cinza-bahia);
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+        }
+
+        .entrega-card:hover .entrega-resumo {
+            color: var(--branco);
+        }
+
+        .entrega-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--cinza-medio);
+        }
+
+        .entrega-card:hover .entrega-footer {
+            border-top-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .entrega-investimento {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--verde-sucesso);
+        }
+
+        .entrega-card:hover .entrega-investimento {
+            color: var(--branco);
+        }
+
+        .progress-mini {
+            background: var(--cinza-medio);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-mini-fill {
+            height: 100%;
+            background: var(--verde-sucesso);
+            transition: width 0.5s ease;
+            border-radius: 3px;
+        }
+
+        /* ===================================
+           Modal
+           =================================== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--branco);
+            border-radius: 16px;
+            max-width: 950px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.4s ease;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--branco);
+            border: none;
+            font-size: 2rem;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 12px var(--sombra);
+            color: var(--cinza-bahia);
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            background: var(--rosa-bahia);
+            color: var(--branco);
+            transform: rotate(90deg);
+        }
+
+        /* Galeria de Imagens */
+        .galeria-container {
+            position: relative;
+            background: var(--cinza-claro);
+        }
+
+        .galeria-principal {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            overflow: hidden;
+        }
+
+        .galeria-principal img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .galeria-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            color: var(--branco);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .galeria-nav:hover {
+            background: var(--verde-bahia);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .galeria-nav.prev {
+            left: 1rem;
+        }
+
+        .galeria-nav.next {
+            right: 1rem;
+        }
+
+        .galeria-thumbnails {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+            overflow-x: auto;
+            background: var(--branco);
+        }
+
+        .thumbnail {
+            width: 120px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .thumbnail:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .thumbnail.active {
+            opacity: 1;
+            border-color: var(--rosa-bahia);
+        }
+
+        /* Informações da Entrega */
+        .entrega-info {
+            padding: 2rem;
+        }
+
+        .modal-eixo {
+            display: inline-block;
+            background: var(--verde-bahia);
+            color: var(--branco);
+            padding: 0.5rem 1.25rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .entrega-info h2 {
+            color: var(--verde-bahia);
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-card {
+            background: var(--cinza-claro);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            border-top: 4px solid var(--verde-bahia);
+        }
+
+        .info-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--cinza-bahia);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .info-value {
+            display: block;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--verde-bahia);
+        }
+
+        .info-value.status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 1.1rem;
+        }
+
+        .status.concluido {
+            background: var(--verde-sucesso);
+            color: var(--branco);
+        }
+
+        .status.em-andamento {
+            background: var(--amarelo-alerta);
+            color: var(--cinza-bahia);
+        }
+
+        .status.planejado {
+            background: var(--verde-bahia);
+            color: var(--branco);
+        }
+
+        .descricao-section {
+            margin-bottom: 2rem;
+        }
+
+        .descricao-section h3 {
+            color: var(--verde-bahia);
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+        }
+
+        .descricao-section p {
+            line-height: 1.8;
+            color: var(--cinza-bahia);
+        }
+
+        .progresso-section {
+            background: var(--cinza-claro);
+            padding: 1.75rem;
+            border-radius: 10px;
+        }
+
+        .progresso-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .progresso-header h3 {
+            color: var(--verde-bahia);
+            font-size: 1.3rem;
+        }
+
+        .progresso-percentual {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--verde-sucesso);
+        }
+
+        .progresso-bar {
+            background: var(--cinza-medio);
+            height: 24px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .progresso-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--verde-sucesso) 0%, #00D66A 100%);
+            transition: width 0.8s ease;
+            border-radius: 12px;
+        }
+
+        /* Scrollbar */
+        .municipios-list::-webkit-scrollbar,
+        .entregas-list::-webkit-scrollbar,
+        .modal-content::-webkit-scrollbar,
+        .galeria-thumbnails::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .municipios-list::-webkit-scrollbar-track,
+        .entregas-list::-webkit-scrollbar-track,
+        .modal-content::-webkit-scrollbar-track,
+        .galeria-thumbnails::-webkit-scrollbar-track {
+            background: var(--cinza-claro);
+        }
+
+        .municipios-list::-webkit-scrollbar-thumb,
+        .entregas-list::-webkit-scrollbar-thumb,
+        .modal-content::-webkit-scrollbar-thumb,
+        .galeria-thumbnails::-webkit-scrollbar-thumb {
+            background: var(--verde-bahia);
+            border-radius: 4px;
+        }
+
+        .municipios-list::-webkit-scrollbar-thumb:hover,
+        .entregas-list::-webkit-scrollbar-thumb:hover,
+        .modal-content::-webkit-scrollbar-thumb:hover,
+        .galeria-thumbnails::-webkit-scrollbar-thumb:hover {
+            background: var(--verde-escuro);
+        }
+
+        /* Responsividade */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 280px 1fr 340px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 500px auto;
+                height: auto;
+            }
+            
+            .municipios-sidebar,
+            .entregas-sidebar {
+                height: 350px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .header-title h1, header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: center;
+                gap: 1.5rem;
+            }
+
+            .header-source {
+                text-align: center;
+                max-width: 100%;
+            }
+
+            .header-stats {
+                width: 100%;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 1rem;
+            }
+
+            .stat-card {
+                flex: 1;
+                min-width: 120px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .galeria-principal {
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-top">
+            <div class="header-container">
+                <div class="logo-bahia">
+                    <img src="https://imggovernodabahia.plataformatarget.com.br/image/101/f21be104255ad7c44e0c6d75e48048c3ea10d598" alt="Governo da Bahia" />
+                </div>
+                <div class="header-source">
+                    Fonte: Monitora Bahia, Gerenciado pela Casa Civil do Governo do Estado da Bahia
+                </div>
+            </div>
+        </div>
+        <div class="header-main">
+            <div class="header-container">
+                <div class="header-content">
+                    <div class="header-left">
+                        <h1>Bahia em Mudança</h1>
+                        <p class="header-subtitle">Acompanhe as entregas e investimentos em todos os municípios</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stat-card">
+                            <span class="stat-number">417</span>
+                            <span class="stat-label">Municípios</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">11.038</span>
+                            <span class="stat-label">Entregas</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">R$ 8,2 bi</span>
+                            <span class="stat-label">Investimentos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Botões de Toggle -->
+        <button class="toggle-btn toggle-municipios" id="toggleMunicipiosBtn" onclick="toggleMunicipios()" title="Mostrar/Ocultar Municípios">
+            <i class="ri-arrow-left-s-line"></i>
+        </button>
+        <button class="toggle-btn toggle-entregas" id="toggleEntregasBtn" onclick="toggleEntregas()" title="Mostrar/Ocultar Entregas">
+            <i class="ri-arrow-right-s-line"></i>
+        </button>
+
+        <!-- Coluna Esquerda: Lista de Municípios -->
+        <aside class="municipios-sidebar" id="municipiosSidebar">
+            <div class="sidebar-header">
+                <i class="ri-map-pin-line"></i>
+                Municípios da Bahia
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchMunicipio" placeholder="Buscar município..." />
+            </div>
+            <div class="municipios-list" id="municipiosList">
+                <!-- Municípios serão carregados via JavaScript -->
+            </div>
+        </aside>
+
+        <!-- Centro: Mapa da Bahia (Google Maps) -->
+        <section class="mapa-container">
+            <div class="mapa-header">
+                <span class="mapa-title">
+                    <i class="ri-map-2-line"></i>
+                    Mapa da Bahia
+                </span>
+                <div class="mapa-controls">
+                    <button class="mapa-btn" onclick="resetarMapa()">
+                        <i class="ri-refresh-line"></i>
+                        Resetar
+                    </button>
+                    <button class="mapa-btn" onclick="verTodosMunicipios()">
+                        <i class="ri-dashboard-line"></i>
+                        Todos
+                    </button>
+                </div>
+            </div>
+            <div id="map"></div>
+        </section>
+
+        <!-- Coluna Direita: Entregas e Ações -->
+        <aside class="entregas-sidebar" id="entregasSidebar">
+            <div class="entregas-header">
+                <h2 id="municipioSelecionado">Selecione um município</h2>
+                <p id="totalEntregas" class="total-entregas"></p>
+            </div>
+            <div class="entregas-filters" id="filtrosEntregas" style="display: none;">
+                <!-- Filtros serão gerados dinamicamente -->
+            </div>
+            <div class="entregas-list" id="entregasList">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="ri-map-pin-2-line"></i>
+                    </div>
+                    <p>Clique em um município no mapa ou na lista ao lado para ver as entregas e investimentos</p>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Modal de Detalhes da Entrega -->
+    <div id="modalEntrega" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">&times;</button>
+            
+            <!-- Galeria de Imagens -->
+            <div class="galeria-container">
+                <div class="galeria-principal">
+                    <img id="imagemPrincipal" src="" alt="Imagem da entrega" />
+                    <button class="galeria-nav prev" id="prevImage">&lt;</button>
+                    <button class="galeria-nav next" id="nextImage">&gt;</button>
+                </div>
+                <div class="galeria-thumbnails" id="thumbnails">
+                    <!-- Miniaturas serão carregadas via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Informações da Entrega -->
+            <div class="entrega-info">
+                <div class="modal-eixo" id="modalEixo"></div>
+                <h2 id="modalTitulo"></h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <span class="info-label"><i class="ri-money-dollar-circle-line"></i> Investimento</span>
+                        <span class="info-value" id="modalInvestimento"></span>
+                    </div>
+                    <div class="info-card">
+                        <span class="info-label"><i class="ri-group-line"></i> Beneficiários</span>
+                        <span class="info-value" id="modalBeneficiarios"></span>
+                    </div>
+                    <div class="info-card">
+                        <span class="info-label"><i class="ri-bar-chart-box-line"></i> Status</span>
+                        <span class="info-value status" id="modalStatus"></span>
+                    </div>
+                </div>
+
+                <div class="descricao-section">
+                    <h3><i class="ri-file-text-line"></i> Descrição</h3>
+                    <p id="modalDescricao"></p>
+                </div>
+
+                <div class="progresso-section">
+                    <div class="progresso-header">
+                        <h3><i class="ri-line-chart-line"></i> Progresso da Obra</h3>
+                        <span class="progresso-percentual" id="modalPercentual">0%</span>
+                    </div>
+                    <div class="progresso-bar">
+                        <div class="progresso-fill" id="modalProgresso"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="bahia-em-mudanca.js"></script>
+    <script>
+        // ===================================
+        // Configuração do Leaflet Map (OpenStreetMap)
+        // ===================================
+        
+        let map;
+        let markers = {};
+        let markerElements = {};
+        let filtroTipoAtivo = 'todos';
+        let municipioAtualSelecionado = null;
+
+        // Cores por eixo
+        const coresEixo = {
+            'Infraestrutura': '#FF6600',
+            'Saúde': '#E31C23',
+            'Educação': '#0066B3',
+            'Meio Ambiente': '#00A859',
+            'Cultura': '#E6007E',
+            'Turismo': '#25B7BC',
+            'Agricultura': '#8B4513',
+            'Agronegócio': '#6B8E23',
+            'Tecnologia': '#4B0082',
+            'Mobilidade': '#FFB81C',
+            'Desenvolvimento': '#9370DB',
+            'Saneamento': '#4682B4'
+        };
+
+        // Coordenadas dos municípios da Bahia
+        const coordenadasMunicipios = {
+            "Salvador": [-12.9714, -38.5016],
+            "Feira de Santana": [-12.2664, -38.9668],
+            "Vitória da Conquista": [-14.8619, -40.8394],
+            "Camaçari": [-12.6975, -38.3239],
+            "Itabuna": [-14.7858, -39.2803],
+            "Ilhéus": [-14.7889, -39.0494],
+            "Juazeiro": [-9.4111, -40.5019],
+            "Lauro de Freitas": [-12.8944, -38.3220],
+            "Barreiras": [-12.1528, -45.0069],
+            "Paulo Afonso": [-9.4014, -38.2194],
+            "Teixeira de Freitas": [-17.5394, -39.7408],
+            "Alagoinhas": [-12.1353, -38.4194],
+            "Jequié": [-13.8575, -40.0847],
+            "Senhor do Bonfim": [-10.4622, -40.1894],
+            "Guanambi": [-14.2236, -42.7819]
+        };
+
+        // Aguardar carregamento da página e dos dados
+        document.addEventListener('DOMContentLoaded', () => {
+            // Aguardar um pouco para garantir que municipiosData está carregado
+            setTimeout(() => {
+                initMap();
+                configurarFiltros();
+            }, 500);
+        });
+
+        // Inicializar mapa
+        function initMap() {
+            // Criar mapa Leaflet
+            map = L.map('map', {
+                center: [-12.5, -41.5],
+                zoom: 7,
+                zoomControl: true
+            });
+
+            // Adicionar tiles do OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 18
+            }).addTo(map);
+
+            // Carregar e exibir o arquivo KML da Bahia
+            fetch('bahia.kml')
+                .then(response => response.text())
+                .then(kmlText => {
+                    // Converter KML para GeoJSON usando omnivore ou parser manual
+                    const parser = new DOMParser();
+                    const kml = parser.parseFromString(kmlText, 'text/xml');
+                    
+                    // Extrair coordenadas do KML
+                    const coordinates = extractKMLCoordinates(kml);
+                    
+                    if (coordinates && coordinates.length > 0) {
+                        // Criar camada do polígono da Bahia
+                        const bahiaLayer = L.polygon(coordinates, {
+                            color: '#25B7BC',
+                            weight: 3,
+                            opacity: 0.8,
+                            fillColor: '#25B7BC',
+                            fillOpacity: 0.1
+                        }).addTo(map);
+                        
+                        // Ajustar view para o KML
+                        map.fitBounds(bahiaLayer.getBounds());
+                    }
+                })
+                .catch(error => {
+                    console.log('KML não carregado, usando view padrão:', error);
+                });
+
+            // Criar markers para cada município
+            Object.keys(coordenadasMunicipios).forEach(municipio => {
+                const coords = coordenadasMunicipios[municipio];
+                const entregas = (typeof municipiosData !== 'undefined' && municipiosData[municipio]) 
+                    ? municipiosData[municipio].entregas.length 
+                    : 0;
+
+                // Calcular estatísticas de status
+                const stats = calcularStatusEntregas(municipio);
+
+                // Criar elemento HTML customizado para o marker
+                const markerElement = document.createElement('div');
+                markerElement.className = 'custom-map-marker';
+                markerElement.textContent = entregas;
+                markerElement.dataset.municipio = municipio;
+
+                // Criar ícone customizado
+                const customIcon = L.divIcon({
+                    html: markerElement.outerHTML,
+                    className: 'custom-marker-wrapper',
+                    iconSize: [35, 35],
+                    iconAnchor: [17, 17]
+                });
+
+                // Criar marker
+                const marker = L.marker(coords, { 
+                    icon: customIcon,
+                    title: municipio 
+                }).addTo(map);
+
+                // Criar popup com donut chart
+                const popupContent = criarPopupComDonut(municipio, entregas, stats);
+                marker.bindPopup(popupContent, {
+                    maxWidth: 300,
+                    className: 'custom-popup'
+                });
+
+                // Adicionar evento de clique
+                marker.on('click', () => {
+                    selecionarMunicipio(municipio);
+                    map.setView(coords, 11, { animate: true, duration: 1 });
+                });
+
+                markers[municipio] = marker;
+                markerElements[municipio] = markerElement;
+            });
+        }
+
+        // Função para resetar o mapa
+        function resetarMapa() {
+            // Resetar sidebars para estado aberto
+            const municipiosSidebar = document.getElementById('municipiosSidebar');
+            const entregasSidebar = document.getElementById('entregasSidebar');
+            const btnMunicipios = document.getElementById('toggleMunicipiosBtn');
+            const btnEntregas = document.getElementById('toggleEntregasBtn');
+            
+            municipiosSidebar.classList.remove('collapsed');
+            entregasSidebar.classList.remove('collapsed');
+            btnMunicipios.querySelector('i').className = 'ri-arrow-left-s-line';
+            btnEntregas.querySelector('i').className = 'ri-arrow-right-s-line';
+            btnMunicipios.style.left = '305px';
+            btnEntregas.style.right = '365px';
+            
+            map.setView([-12.5, -41.5], 7, { animate: true, duration: 1 });
+            
+            // Fechar todos os popups
+            map.closePopup();
+            
+            // Remover seleção ativa
+            Object.keys(markers).forEach(municipio => {
+                const marker = markers[municipio];
+                const entregas = (typeof municipiosData !== 'undefined' && municipiosData[municipio]) 
+                    ? municipiosData[municipio].entregas.length 
+                    : 0;
+                
+                const markerElement = document.createElement('div');
+                markerElement.className = 'custom-map-marker';
+                markerElement.textContent = entregas;
+                
+                marker.setIcon(L.divIcon({
+                    html: markerElement.outerHTML,
+                    className: 'custom-marker-wrapper',
+                    iconSize: [35, 35],
+                    iconAnchor: [17, 17]
+                }));
+            });
+        }
+
+        // Função para ver todos os municípios
+        function verTodosMunicipios() {
+            const bounds = L.latLngBounds(Object.values(coordenadasMunicipios));
+            map.fitBounds(bounds, { padding: [50, 50], animate: true, duration: 1 });
+        }
+
+        // Sobrescrever função selecionarMunicipio para integração com o mapa
+        const selecionarMunicipioOriginal = window.selecionarMunicipio;
+        window.selecionarMunicipio = function(municipio) {
+            municipioAtualSelecionado = municipio;
+            filtroTipoAtivo = 'todos';
+            
+            // Gerar filtros dinâmicos baseados nos eixos disponíveis
+            gerarFiltrosDinamicos(municipio);
+            
+            // Chamar função original
+            if (selecionarMunicipioOriginal) {
+                selecionarMunicipioOriginal(municipio);
+            }
+            
+            // Atualizar markers no mapa
+            Object.keys(markers).forEach(nome => {
+                const marker = markers[nome];
+                const entregas = (typeof municipiosData !== 'undefined' && municipiosData[nome]) 
+                    ? municipiosData[nome].entregas.length 
+                    : 0;
+                
+                const markerElement = document.createElement('div');
+                markerElement.className = nome === municipio 
+                    ? 'custom-map-marker active' 
+                    : 'custom-map-marker';
+                markerElement.textContent = entregas;
+                
+                marker.setIcon(L.divIcon({
+                    html: markerElement.outerHTML,
+                    className: 'custom-marker-wrapper',
+                    iconSize: nome === municipio ? [40, 40] : [35, 35],
+                    iconAnchor: nome === municipio ? [20, 20] : [17, 17]
+                }));
+
+                if (nome === municipio) {
+                    marker.openPopup();
+                } else {
+                    marker.closePopup();
+                }
+            });
+            
+            // Centralizar mapa no município
+            if (coordenadasMunicipios[municipio]) {
+                map.setView(coordenadasMunicipios[municipio], 11, { 
+                    animate: true, 
+                    duration: 1 
+                });
+            }
+            
+            // Mostrar filtros
+            document.getElementById('filtrosEntregas').style.display = 'flex';
+        };
+
+        // Gerar filtros dinâmicos baseados nos eixos disponíveis no município
+        function gerarFiltrosDinamicos(municipio) {
+            if (!municipiosData[municipio]) return;
+            
+            const entregas = municipiosData[municipio].entregas;
+            const eixosDisponiveis = new Set();
+            
+            // Coletar todos os eixos únicos
+            entregas.forEach(entrega => {
+                eixosDisponiveis.add(entrega.tipo);
+            });
+            
+            // Gerar HTML dos filtros
+            const filtrosContainer = document.getElementById('filtrosEntregas');
+            filtrosContainer.innerHTML = '<div class="filter-chip active" data-tipo="todos">Todos</div>';
+            
+            // Ordenar eixos alfabeticamente
+            const eixosOrdenados = Array.from(eixosDisponiveis).sort();
+            
+            eixosOrdenados.forEach(eixo => {
+                const chip = document.createElement('div');
+                chip.className = 'filter-chip';
+                chip.dataset.tipo = eixo;
+                chip.textContent = eixo;
+                filtrosContainer.appendChild(chip);
+            });
+            
+            // Reconfigurar eventos dos novos filtros
+            configurarFiltros();
+        }
+
+        // Configurar eventos dos filtros
+        function configurarFiltros() {
+            const filterChips = document.querySelectorAll('.filter-chip');
+            
+            filterChips.forEach(chip => {
+                chip.addEventListener('click', function() {
+                    const tipo = this.dataset.tipo;
+                    filtroTipoAtivo = tipo;
+                    
+                    // Atualizar visual dos filtros
+                    filterChips.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Filtrar entregas
+                    if (municipioAtualSelecionado) {
+                        filtrarEntregas(municipioAtualSelecionado, tipo);
+                    }
+                });
+            });
+        }
+
+        // Função para filtrar entregas por tipo
+        function filtrarEntregas(municipio, tipo) {
+            if (!municipiosData[municipio]) return;
+            
+            const entregasList = document.getElementById('entregasList');
+            const dados = municipiosData[municipio];
+            
+            // Filtrar entregas
+            let entregasFiltradas = dados.entregas;
+            if (tipo !== 'todos') {
+                entregasFiltradas = dados.entregas.filter(e => e.tipo === tipo);
+            }
+            
+            // Atualizar total
+            const totalEntregasEl = document.getElementById('totalEntregas');
+            totalEntregasEl.textContent = `${entregasFiltradas.length} ${entregasFiltradas.length === 1 ? 'entrega' : 'entregas'}`;
+            
+            // Renderizar entregas filtradas
+            entregasList.innerHTML = '';
+            
+            if (entregasFiltradas.length === 0) {
+                entregasList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="ri-search-line"></i>
+                        </div>
+                        <p>Nenhuma entrega encontrada com o filtro "${tipo}"</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            entregasFiltradas.forEach(entrega => {
+                const card = document.createElement('div');
+                card.className = 'entrega-card';
+                card.innerHTML = `
+                    <span class="entrega-tipo">${entrega.tipo}</span>
+                    <h3>${entrega.titulo}</h3>
+                    <p class="entrega-resumo">${entrega.resumo}</p>
+                    <div class="entrega-footer">
+                        <span class="entrega-investimento">${entrega.investimento}</span>
+                    </div>
+                    <div class="progress-mini">
+                        <div class="progress-mini-fill" style="width: ${entrega.percentual}%"></div>
+                    </div>
+                `;
+                card.addEventListener('click', () => {
+                    if (typeof abrirModal !== 'undefined') {
+                        abrirModal(entrega);
+                    }
+                });
+                entregasList.appendChild(card);
+            });
+        }
+
+        // Função auxiliar para extrair coordenadas do KML
+        function extractKMLCoordinates(kml) {
+            try {
+                // Tentar encontrar o elemento coordinates no KML
+                const coordinatesElement = kml.querySelector('coordinates');
+                if (!coordinatesElement) return null;
+                
+                const coordsText = coordinatesElement.textContent.trim();
+                const coordPairs = coordsText.split(/\s+/);
+                
+                const coordinates = coordPairs
+                    .filter(pair => pair.length > 0)
+                    .map(pair => {
+                        const [lng, lat, alt] = pair.split(',').map(Number);
+                        return [lat, lng]; // Leaflet usa [lat, lng]
+                    })
+                    .filter(coord => !isNaN(coord[0]) && !isNaN(coord[1]));
+                
+                return coordinates;
+            } catch (error) {
+                console.error('Erro ao processar KML:', error);
+                return null;
+            }
+        }
+
+        // Calcular estatísticas de status das entregas
+        function calcularStatusEntregas(municipio) {
+            if (typeof municipiosData === 'undefined' || !municipiosData[municipio]) {
+                return { concluido: 0, 'em-andamento': 0, planejado: 0, total: 0 };
+            }
+
+            const entregas = municipiosData[municipio].entregas;
+            const stats = {
+                concluido: 0,
+                'em-andamento': 0,
+                planejado: 0,
+                total: entregas.length
+            };
+
+            entregas.forEach(entrega => {
+                if (stats.hasOwnProperty(entrega.status)) {
+                    stats[entrega.status]++;
+                }
+            });
+
+            return stats;
+        }
+
+        // Criar SVG do donut chart
+        function criarDonutSVG(stats) {
+            const total = stats.total;
+            if (total === 0) return '';
+
+            const concluido = (stats.concluido / total) * 100;
+            const emAndamento = (stats['em-andamento'] / total) * 100;
+            const planejado = (stats.planejado / total) * 100;
+
+            // Calcular ângulos para o donut
+            const radius = 35;
+            const strokeWidth = 10;
+            const center = 40;
+            const circumference = 2 * Math.PI * radius;
+
+            // Offset para cada segmento
+            let currentOffset = 0;
+            const segments = [];
+
+            // Segmento Concluído (verde)
+            if (concluido > 0) {
+                const dashArray = (concluido / 100) * circumference;
+                segments.push({
+                    color: '#00A859',
+                    dashArray: dashArray,
+                    dashOffset: currentOffset
+                });
+                currentOffset -= dashArray;
+            }
+
+            // Segmento Em Andamento (amarelo)
+            if (emAndamento > 0) {
+                const dashArray = (emAndamento / 100) * circumference;
+                segments.push({
+                    color: '#FFB81C',
+                    dashArray: dashArray,
+                    dashOffset: currentOffset
+                });
+                currentOffset -= dashArray;
+            }
+
+            // Segmento Planejado (verde-bahia)
+            if (planejado > 0) {
+                const dashArray = (planejado / 100) * circumference;
+                segments.push({
+                    color: '#25B7BC',
+                    dashArray: dashArray,
+                    dashOffset: currentOffset
+                });
+            }
+
+            let svgCircles = segments.map(seg => `
+                <circle
+                    cx="${center}"
+                    cy="${center}"
+                    r="${radius}"
+                    fill="none"
+                    stroke="${seg.color}"
+                    stroke-width="${strokeWidth}"
+                    stroke-dasharray="${seg.dashArray} ${circumference}"
+                    stroke-dashoffset="${seg.dashOffset}"
+                    transform="rotate(-90 ${center} ${center})"
+                />
+            `).join('');
+
+            return `
+                <svg width="80" height="80" viewBox="0 0 80 80">
+                    ${svgCircles}
+                </svg>
+            `;
+        }
+
+        // Criar conteúdo do popup com donut
+        function criarPopupComDonut(municipio, totalEntregas, stats) {
+            const donutSVG = criarDonutSVG(stats);
+            
+            return `
+                <div style="padding: 0.75rem; min-width: 200px;">
+                    <div class="popup-title">${municipio}</div>
+                    <div class="popup-info">${totalEntregas} ${totalEntregas === 1 ? 'entrega' : 'entregas'}</div>
+                    <div class="popup-donut">
+                        <div class="donut-chart">
+                            ${donutSVG}
+                        </div>
+                        <div class="donut-legend">
+                            ${stats.concluido > 0 ? `
+                                <div class="legend-item">
+                                    <div class="legend-color concluido"></div>
+                                    <span>${stats.concluido} Concluído${stats.concluido > 1 ? 's' : ''}</span>
+                                </div>
+                            ` : ''}
+                            ${stats['em-andamento'] > 0 ? `
+                                <div class="legend-item">
+                                    <div class="legend-color em-andamento"></div>
+                                    <span>${stats['em-andamento']} Em Andamento</span>
+                                </div>
+                            ` : ''}
+                            ${stats.planejado > 0 ? `
+                                <div class="legend-item">
+                                    <div class="legend-color planejado"></div>
+                                    <span>${stats.planejado} Planejado${stats.planejado > 1 ? 's' : ''}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Funções de toggle para sidebars
+        function toggleMunicipios() {
+            const sidebar = document.getElementById('municipiosSidebar');
+            const btn = document.getElementById('toggleMunicipiosBtn');
+            const icon = btn.querySelector('i');
+            
+            sidebar.classList.toggle('collapsed');
+            
+            if (sidebar.classList.contains('collapsed')) {
+                icon.className = 'ri-arrow-right-s-line';
+                btn.style.left = '0';
+            } else {
+                icon.className = 'ri-arrow-left-s-line';
+                btn.style.left = '305px';
+            }
+        }
+
+        function toggleEntregas() {
+            const sidebar = document.getElementById('entregasSidebar');
+            const btn = document.getElementById('toggleEntregasBtn');
+            const icon = btn.querySelector('i');
+            
+            sidebar.classList.toggle('collapsed');
+            
+            if (sidebar.classList.contains('collapsed')) {
+                icon.className = 'ri-arrow-left-s-line';
+                btn.style.right = '0';
+            } else {
+                icon.className = 'ri-arrow-right-s-line';
+                btn.style.right = '365px';
+            }
+        }
+    </script>
+</body>
+</html>
